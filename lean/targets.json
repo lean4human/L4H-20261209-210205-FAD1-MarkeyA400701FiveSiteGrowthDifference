@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-210205-FAD1-MarkeyA400701FiveSiteGrowthDifference",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $a(n)$ be the five-site lattice count and $v_{p,q}(n)$ the fixed-radius circle vertex count defined below. Prove that for every pair of distinct points $p,q$ in the Euclidean plane and every natural number $n>1$,\n$$\na(n)=v_{p,q}(n)+4n+7.\n$$",
+          "title": "Markey’s OEIS A400701 five-site lattice growth conjecture",
+          "value": "Although the two growth processes start from different configurations, their counts differ by exactly the linear function $4n+7$ from iteration $2$ onward."
+        },
+        "zh": {
+          "statement": "记下述五点格点过程的点数为 $a(n)$，定半径圆过程的顶点数为 $v_{p,q}(n)$。证明对欧氏平面中任意不同的两点 $p,q$ 和任意自然数 $n>1$，都有\n$$\na(n)=v_{p,q}(n)+4n+7.\n$$",
+          "title": "Markey 的 OEIS A400701 五点格点增长差猜想",
+          "value": "两个过程的初始构型不同。从第 $2$ 轮起，总点数之差恰好为一次式 $4n+7$。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Aidan Markey"
+        ],
+        "locator": "Internal revision 31 (25 October 2026), third %F entry (archived line 16), marked “Conjectured” and asserting $a(n)=\\operatorname{A374338}(n)+4n+7$ for $n>1$. The process is in %N (line 10). The conjecture is unsigned and undated. Author attribution follows %A (line 24) and the fixed dossier.",
+        "path": "README.md",
+        "prior_credit": "OEIS A400701 gives a closed form for $a(n)$ in an unsigned %F entry and credits Sean A. Irvine with the generating function on 19 October 2026. Scott R. Shannon authored A374338 and its fixed-radius circle construction. The A400701 entry labels the cross-sequence relation conjectural. The fixed TrureTuring theorem proves that full relation, using the geometric bridge and symbolic counts for both processes.",
+        "revision": "2b0534bb73c13760b969163a7d75e41e05664234",
+        "sha256": "95ee5de005bda05891aa7eb265f2102ed195a6a42e48bb039046f855d9a2295c"
+      },
+      "state": "preparing",
+      "target_digest": "709d9c84bbbdbf325c5415282b452f842f64e12d88d27141d3060525690d573a"
+    }
+  }
 }
