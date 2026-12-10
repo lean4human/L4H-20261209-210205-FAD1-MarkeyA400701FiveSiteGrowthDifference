@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "In axial coordinates each site of the triangular lattice has six neighbors, given by the displacements $(1,0),(0,1),(1,-1),(-1,0),(0,-1),(-1,1)$. The initial occupied set is $\\{(0,0),(1,0),(2,0),(3,0),(4,0)\\}$",
+      "id": "lattice_seed",
+      "lean_fragment": "def MarkeyFiveSite.directions : Finset (ℤ × ℤ) :=\n  {(1, 0), (0, 1), (1, -1), (-1, 0), (0, -1), (-1, 1)}\n\n/-- The window for horizon `n` has a spare layer beyond the reachable region. -/\ndef MarkeyFiveSite.coordinates (n : ℕ) (p : Fin (2 * n + 7) × Fin (2 * n + 3)) : ℤ × ℤ :=\n  ((p.1.val : ℤ) - (n : ℤ) - 1, (p.2.val : ℤ) - (n : ℤ) - 1)\n\n/-- The induced triangular-lattice graph, without wraparound edges. -/\ndef MarkeyFiveSite.windowGraph (n : ℕ) : SimpleGraph (Fin (2 * n + 7) × Fin (2 * n + 3)) :=\n  SimpleGraph.fromRel fun p q =>\n    MarkeyFiveSite.coordinates n q - MarkeyFiveSite.coordinates n p ∈ MarkeyFiveSite.directions\n\n/-- The five consecutive sites with axial coordinates from `(0, 0)` to `(4, 0)`. -/\ndef MarkeyFiveSite.seed (n : ℕ) : Finset (Fin (2 * n + 7) × Fin (2 * n + 3)) :=\n  Finset.univ.filter fun p =>\n    0 ≤ (MarkeyFiveSite.coordinates n p).1 ∧ (MarkeyFiveSite.coordinates n p).1 ≤ 4 ∧\n      (MarkeyFiveSite.coordinates n p).2 = 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At each step retain all occupied sites and simultaneously add every site with at least two occupied neighbors. The total after $n$ steps is $a(n)$ (OEIS A400701).",
+      "id": "lattice_update",
+      "lean_fragment": "def MarkeyFiveSite.step {V : Type} [Fintype V] [DecidableEq V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (r : ℕ) (A : Finset V) : Finset V :=\n  A ∪ Finset.univ.filter fun v => r ≤ (G.neighborFinset v ∩ A).card\n\n/-- Occupied lattice sites after `n` simultaneous threshold-two updates. -/\nnoncomputable def MarkeyFiveSite.latticeCount (n : ℕ) : ℕ := by\n  classical\n  exact ((MarkeyFiveSite.step (MarkeyFiveSite.windowGraph n) 2)^[n] (MarkeyFiveSite.seed n)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the circle process, start with $\\{p,q\\}$. At every step draw circles of radius $\\lVert p-q\\rVert$ centered at all current vertices.",
+      "id": "circle_seed_radius",
+      "lean_fragment": "def MarkeyFiveSite.vertices (a b : EuclideanSpace ℝ (Fin 2)) : ℕ → Set (EuclideanSpace ℝ (Fin 2))\n  | 0 => {a, b}\n  | n + 1 => MarkeyFiveSite.vertices a b n ∪\n      {p | ∃ u ∈ MarkeyFiveSite.vertices a b n, ∃ v ∈ MarkeyFiveSite.vertices a b n,\n        u ≠ v ∧ p ∈ Metric.sphere u (dist a b) ∧ p ∈ Metric.sphere v (dist a b)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Adjoin all intersections of circles with distinct centers simultaneously, retaining the current vertices. The total number of distinct vertices after $n$ steps is $v_{p,q}(n)$ (OEIS A374338).",
+      "id": "circle_update",
+      "lean_fragment": "  | n + 1 => MarkeyFiveSite.vertices a b n ∪\n      {p | ∃ u ∈ MarkeyFiveSite.vertices a b n, ∃ v ∈ MarkeyFiveSite.vertices a b n,\n        u ≠ v ∧ p ∈ Metric.sphere u (dist a b) ∧ p ∈ Metric.sphere v (dist a b)}\n\n/-- Total vertices, including the two starting points. -/\nnoncomputable def MarkeyFiveSite.vertexCount (a b : EuclideanSpace ℝ (Fin 2)) (n : ℕ) : ℕ :=\n  (MarkeyFiveSite.vertices a b n).ncard",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Both processes use the same iteration index, with $n=0$ denoting the initial configuration.",
+      "id": "iteration_origin",
+      "lean_fragment": "noncomputable def MarkeyFiveSite.latticeCount (n : ℕ) : ℕ := by\n  classical\n  exact ((MarkeyFiveSite.step (MarkeyFiveSite.windowGraph n) 2)^[n] (MarkeyFiveSite.seed n)).card\n\n/-- Retain the vertices and adjoin intersections of circles centered at distinct old vertices. -/\ndef MarkeyFiveSite.vertices (a b : EuclideanSpace ℝ (Fin 2)) : ℕ → Set (EuclideanSpace ℝ (Fin 2))\n  | 0 => {a, b}\n  | n + 1 => MarkeyFiveSite.vertices a b n ∪\n      {p | ∃ u ∈ MarkeyFiveSite.vertices a b n, ∃ v ∈ MarkeyFiveSite.vertices a b n,\n        u ≠ v ∧ p ∈ Metric.sphere u (dist a b) ∧ p ∈ Metric.sphere v (dist a b)}\n\n/-- Total vertices, including the two starting points. -/\nnoncomputable def MarkeyFiveSite.vertexCount (a b : EuclideanSpace ℝ (Fin 2)) (n : ℕ) : ℕ :=\n  (MarkeyFiveSite.vertices a b n).ncard",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every pair of distinct points $p,q$ in the Euclidean plane and every natural number $n>1$,",
+      "id": "universal_scope",
+      "lean_fragment": "  ∀ (a b : EuclideanSpace ℝ (Fin 2)), a ≠ b → ∀ (n : ℕ), 1 < n →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\na(n)=v_{p,q}(n)+4n+7.\n$$",
+      "id": "difference_identity",
+      "lean_fragment": "    MarkeyFiveSite.latticeCount n = MarkeyFiveSite.vertexCount a b n + 4 * n + 7",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-2b0534bb73c13760b969163a7d75e41e05664234",
+  "reading": {
+    "en": {
+      "contribution": "The formal target states the full identity for every distinct Euclidean starting pair and every natural index greater than one. It defines both processes at the same iteration index and uses an induced lattice window that covers every site reachable by that horizon.",
+      "credit": "The conjecture appears unsigned in the third formula of OEIS A400701 revision 31. The entry credits Aidan Markey and the TrureTuring dossier attributes the conjecture to him. Scott R. Shannon supplied the A374338 circle construction and conjectured vertex counts. The fixed TrureTuring result proves Markey's identity.",
+      "motivation": "Compare two discrete growth processes, one from five collinear sites of the triangular lattice and one from two points in the Euclidean plane. The OEIS conjecture singles out an exact linear difference in their counts starting at the second iteration.",
+      "statement": "Let $a(n)$ be the five-site lattice count and $v_{p,q}(n)$ the fixed-radius circle vertex count defined below. Prove that for every pair of distinct points $p,q$ in the Euclidean plane and every natural number $n>1$,\n$$\na(n)=v_{p,q}(n)+4n+7.\n$$",
+      "title": "Markey’s OEIS A400701 five-site lattice growth conjecture"
+    },
+    "zh": {
+      "contribution": "Lean 目标对任意不同的欧氏初始点及每个大于一的自然数，陈述同一轮数下的完整等式。格点使用诱导有限窗口，覆盖给定轮数内可到达的全部格点。",
+      "credit": "猜想见 OEIS A400701 第 31 版第三条公式，该行无独立署名。条目署名 Aidan Markey，TrureTuring 固定档案也将猜想归于他。Scott R. Shannon 提出 A374338 的圆构造及顶点数猜想。固定的 TrureTuring 定理证明了 Markey 的完整等式。",
+      "motivation": "比较两个离散增长过程。一个从三角格点上的五个相邻共线点出发，另一个从欧氏平面中的两个点出发。OEIS 猜想指出，从第二轮起，两边总点数之差由确定的一次式给出。",
+      "statement": "记下述五点格点过程的点数为 $a(n)$，定半径圆过程的顶点数为 $v_{p,q}(n)$。证明对欧氏平面中任意不同的两点 $p,q$ 和任意自然数 $n>1$，都有\n$$\na(n)=v_{p,q}(n)+4n+7.\n$$",
+      "title": "Markey 的 OEIS A400701 五点格点增长差猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-210205-FAD1-MarkeyA400701FiveSiteGrowthDifference",
+  "review_scope": {
+    "boundary_cases": "Iteration zero is the seed state. A400701 lists from zero and A374338 lists from one, with four vertices at its first listed term. At n = 1 the difference is 13 − 4 = 9, whereas 4n + 7 is 11. The identity starts at n = 2.",
+    "correspondence": {
+      "conclusion": "The A400701 lattice cardinality is on the left. The distinct retained A374338 vertex cardinality and the summand 4 * n + 7 are on the right at the very same n.",
+      "correspondence": "The six displacements and the seed realize the lattice source. Union and intersection with the old state implement simultaneous additions. The circle recursion uses two distinct old centers with their common radius fixed at the distance between the starting points.",
+      "definitions": "A400701 line 10 fixes the five adjacent collinear seeds and threshold-two growth. A374338 lines 10–11 fix the two starting points, constant initial radius and iterative circle intersections. The target presents these via axial integer coordinates and sets of Euclidean points.",
+      "hypotheses": "The bound variables are two points in the Euclidean plane and a natural iteration index. Their inequality gives a positive fixed radius. The strict assumption 1 < n begins the identity at n = 2.",
+      "reviewer": "site-review-ikEgpK21tUaUSDj_8H-r8ECzhqgqxZKg8rn3uVFWZpk",
+      "scope": "The registered claim is the full five-site difference for all allowed starting pairs and all n > 1. Shannon's separate three residue classes, region and edge counts, and variations in the five-site seed fall outside this identity.",
+      "source_statement": "OEIS A400701 revision 31, archived line 16, is the third formula and begins with Conjectured. It says that for n > 1 the A400701 count equals the A374338 count at the same index plus 4n + 7."
+    },
+    "dependencies": "The frozen target imports Mathlib and defines the two processes directly. The window contains the unrestricted reachable strip. The fixed TrureTuring citation uses that window transport and Shannon's proved vertex counts to settle the identity.",
+    "domains": "The lattice uses integer axial coordinates with the six specified displacements. The circle process uses EuclideanSpace ℝ (Fin 2) and natural-number set cardinalities. Both counts are indexed by ℕ.",
+    "nonvacuity": "Distinct points such as the origin and the first unit coordinate vector, together with n = 2, satisfy the hypotheses. The source tables give 23 lattice sites and 8 retained vertices there.",
+    "preparer": "site-publication-2b0534bb73c13760b969163a7d75e41e05664234",
+    "reviewer": "site-review-ikEgpK21tUaUSDj_8H-r8ECzhqgqxZKg8rn3uVFWZpk",
+    "source_sha256": "95ee5de005bda05891aa7eb265f2102ed195a6a42e48bb039046f855d9a2295c",
+    "target_digest": "709d9c84bbbdbf325c5415282b452f842f64e12d88d27141d3060525690d573a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Aidan Markey"
+    ],
+    "locator": "Internal revision 31 (25 October 2026), third %F entry (archived line 16), marked “Conjectured” and asserting $a(n)=\\operatorname{A374338}(n)+4n+7$ for $n>1$. The process is in %N (line 10). The conjecture is unsigned and undated. Author attribution follows %A (line 24) and the fixed dossier.",
+    "path": "README.md",
+    "prior_credit": "OEIS A400701 gives a closed form for $a(n)$ in an unsigned %F entry and credits Sean A. Irvine with the generating function on 19 October 2026. Scott R. Shannon authored A374338 and its fixed-radius circle construction. The A400701 entry labels the cross-sequence relation conjectural. The fixed TrureTuring theorem proves that full relation, using the geometric bridge and symbolic counts for both processes.",
+    "revision": "2b0534bb73c13760b969163a7d75e41e05664234",
+    "sha256": "95ee5de005bda05891aa7eb265f2102ed195a6a42e48bb039046f855d9a2295c"
+  },
+  "source_digest": "95ee5de005bda05891aa7eb265f2102ed195a6a42e48bb039046f855d9a2295c",
+  "sources": {
+    "README.md": {
+      "sha256": "95ee5de005bda05891aa7eb265f2102ed195a6a42e48bb039046f855d9a2295c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-! Lean target for the A400701 five-site growth difference conjecture. -/\n\n/-- The six unit displacements in axial coordinates of the triangular lattice. -/\ndef MarkeyFiveSite.directions : Finset (ℤ × ℤ) :=\n  {(1, 0), (0, 1), (1, -1), (-1, 0), (0, -1), (-1, 1)}\n\n/-- The window for horizon `n` has a spare layer beyond the reachable region. -/\ndef MarkeyFiveSite.coordinates (n : ℕ) (p : Fin (2 * n + 7) × Fin (2 * n + 3)) : ℤ × ℤ :=\n  ((p.1.val : ℤ) - (n : ℤ) - 1, (p.2.val : ℤ) - (n : ℤ) - 1)\n\n/-- The induced triangular-lattice graph, without wraparound edges. -/\ndef MarkeyFiveSite.windowGraph (n : ℕ) : SimpleGraph (Fin (2 * n + 7) × Fin (2 * n + 3)) :=\n  SimpleGraph.fromRel fun p q =>\n    MarkeyFiveSite.coordinates n q - MarkeyFiveSite.coordinates n p ∈ MarkeyFiveSite.directions\n\n/-- The five consecutive sites with axial coordinates from `(0, 0)` to `(4, 0)`. -/\ndef MarkeyFiveSite.seed (n : ℕ) : Finset (Fin (2 * n + 7) × Fin (2 * n + 3)) :=\n  Finset.univ.filter fun p =>\n    0 ≤ (MarkeyFiveSite.coordinates n p).1 ∧ (MarkeyFiveSite.coordinates n p).1 ≤ 4 ∧\n      (MarkeyFiveSite.coordinates n p).2 = 0\n\n/-- Retain the occupied sites and add the vertices meeting the threshold. -/\ndef MarkeyFiveSite.step {V : Type} [Fintype V] [DecidableEq V]\n    (G : SimpleGraph V) [DecidableRel G.Adj] (r : ℕ) (A : Finset V) : Finset V :=\n  A ∪ Finset.univ.filter fun v => r ≤ (G.neighborFinset v ∩ A).card\n\n/-- Occupied lattice sites after `n` simultaneous threshold-two updates. -/\nnoncomputable def MarkeyFiveSite.latticeCount (n : ℕ) : ℕ := by\n  classical\n  exact ((MarkeyFiveSite.step (MarkeyFiveSite.windowGraph n) 2)^[n] (MarkeyFiveSite.seed n)).card\n\n/-- Retain the vertices and adjoin intersections of circles centered at distinct old vertices. -/\ndef MarkeyFiveSite.vertices (a b : EuclideanSpace ℝ (Fin 2)) : ℕ → Set (EuclideanSpace ℝ (Fin 2))\n  | 0 => {a, b}\n  | n + 1 => MarkeyFiveSite.vertices a b n ∪\n      {p | ∃ u ∈ MarkeyFiveSite.vertices a b n, ∃ v ∈ MarkeyFiveSite.vertices a b n,\n        u ≠ v ∧ p ∈ Metric.sphere u (dist a b) ∧ p ∈ Metric.sphere v (dist a b)}\n\n/-- Total vertices, including the two starting points. -/\nnoncomputable def MarkeyFiveSite.vertexCount (a b : EuclideanSpace ℝ (Fin 2)) (n : ℕ) : ℕ :=\n  (MarkeyFiveSite.vertices a b n).ncard\n\n/-- A400701's conjectured difference from the fixed-radius two-site count. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (a b : EuclideanSpace ℝ (Fin 2)), a ≠ b → ∀ (n : ℕ), 1 < n →\n    MarkeyFiveSite.latticeCount n = MarkeyFiveSite.vertexCount a b n + 4 * n + 7\n\n",
+    "state": "preparing",
+    "target_digest": "709d9c84bbbdbf325c5415282b452f842f64e12d88d27141d3060525690d573a"
+  },
+  "target_id": "proposition"
+}

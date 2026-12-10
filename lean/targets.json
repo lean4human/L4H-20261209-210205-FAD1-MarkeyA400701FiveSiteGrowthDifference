@@ -24,6 +24,30 @@
           "value": "两个过程的初始构型不同。从第 $2$ 轮起，总点数之差恰好为一次式 $4n+7$。"
         }
       },
+      "review": {
+        "boundary_cases": "Iteration zero is the seed state. A400701 lists from zero and A374338 lists from one, with four vertices at its first listed term. At n = 1 the difference is 13 − 4 = 9, whereas 4n + 7 is 11. The identity starts at n = 2.",
+        "correspondence": {
+          "conclusion": "The A400701 lattice cardinality is on the left. The distinct retained A374338 vertex cardinality and the summand 4 * n + 7 are on the right at the very same n.",
+          "correspondence": "The six displacements and the seed realize the lattice source. Union and intersection with the old state implement simultaneous additions. The circle recursion uses two distinct old centers with their common radius fixed at the distance between the starting points.",
+          "definitions": "A400701 line 10 fixes the five adjacent collinear seeds and threshold-two growth. A374338 lines 10–11 fix the two starting points, constant initial radius and iterative circle intersections. The target presents these via axial integer coordinates and sets of Euclidean points.",
+          "hypotheses": "The bound variables are two points in the Euclidean plane and a natural iteration index. Their inequality gives a positive fixed radius. The strict assumption 1 < n begins the identity at n = 2.",
+          "reviewer": "site-review-ikEgpK21tUaUSDj_8H-r8ECzhqgqxZKg8rn3uVFWZpk",
+          "scope": "The registered claim is the full five-site difference for all allowed starting pairs and all n > 1. Shannon's separate three residue classes, region and edge counts, and variations in the five-site seed fall outside this identity.",
+          "source_statement": "OEIS A400701 revision 31, archived line 16, is the third formula and begins with Conjectured. It says that for n > 1 the A400701 count equals the A374338 count at the same index plus 4n + 7."
+        },
+        "dependencies": "The frozen target imports Mathlib and defines the two processes directly. The window contains the unrestricted reachable strip. The fixed TrureTuring citation uses that window transport and Shannon's proved vertex counts to settle the identity.",
+        "domains": "The lattice uses integer axial coordinates with the six specified displacements. The circle process uses EuclideanSpace ℝ (Fin 2) and natural-number set cardinalities. Both counts are indexed by ℕ.",
+        "evidence": {
+          "audit_sha256": "cf66ea71d385a6024de8a86fc11f6e4390e1782047d47e94e6e586d26b686bb2",
+          "owner_pull_request": 1,
+          "proposal_sha256": "8d771a57ec724d3ddf87984f8dfbf5dda4b037289b9e65859f5ab5297cb352a1"
+        },
+        "nonvacuity": "Distinct points such as the origin and the first unit coordinate vector, together with n = 2, satisfy the hypotheses. The source tables give 23 lattice sites and 8 retained vertices there.",
+        "preparer": "site-publication-2b0534bb73c13760b969163a7d75e41e05664234",
+        "reviewer": "site-review-ikEgpK21tUaUSDj_8H-r8ECzhqgqxZKg8rn3uVFWZpk",
+        "source_sha256": "95ee5de005bda05891aa7eb265f2102ed195a6a42e48bb039046f855d9a2295c",
+        "target_digest": "709d9c84bbbdbf325c5415282b452f842f64e12d88d27141d3060525690d573a"
+      },
       "source": {
         "authors": [
           "Aidan Markey"
@@ -34,7 +58,7 @@
         "revision": "2b0534bb73c13760b969163a7d75e41e05664234",
         "sha256": "95ee5de005bda05891aa7eb265f2102ed195a6a42e48bb039046f855d9a2295c"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "709d9c84bbbdbf325c5415282b452f842f64e12d88d27141d3060525690d573a"
     }
   }

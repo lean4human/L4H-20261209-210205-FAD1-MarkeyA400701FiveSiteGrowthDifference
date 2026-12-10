@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The translated window runs from −n−1 to n+5 horizontally and from −n−1 to n+1 vertically. It contains the entire horizon-n reachable strip and has a spare layer.",
+      "clause": "lattice_seed",
+      "conclusion": "These definitions supply the graph and seed for the left-hand A400701 cardinality in the frozen proposition.",
+      "definitions": "The neighbor displacements are the six triangular-lattice directions. The integer filter 0 ≤ x ≤ 4 with y = 0 selects exactly the five adjacent collinear sites.",
+      "dependencies": "Mathlib integer products, Fin and SimpleGraph implement the induced lattice. Fixed upstream window_adj tests the same directional relation.",
+      "hypotheses": "The OEIS lattice convention is realized by the six-neighbor triangular lattice. Site coordinates are obtained by translation of the window indices, preserving all neighbor offsets.",
+      "nonvacuity": "All five seed sites lie in the window even for horizon zero, so the initialization is populated at every natural horizon.",
+      "quantifiers": "For every natural horizon the seed and its six directions are fixed. The target leaves the seed independent of the Euclidean starting pair.",
+      "scope_and_credit": "The seed and lattice come from A400701 revision 31 line 10, whose entry is credited to Aidan Markey.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero steps return exactly the seed. In t steps the unrestricted occupied sites lie in [−t, 4+t] × [−t, t], contained in the fixed horizon-n window for t ≤ n.",
+      "clause": "lattice_update",
+      "conclusion": "Counting the final occupied finset gives the A400701 count, including occupied sites that were present before the last iteration.",
+      "definitions": "The finset union retains the old occupied set. A site is added when the cardinality of its neighbors intersected with that old set is at least two.",
+      "dependencies": "Fixed upstream finite_state relates the finite iteration to unrestricted five-site growth and lattice_shape_count transports cardinality at the theorem horizon.",
+      "hypotheses": "Threshold two is built into the iteration. Adjacency is induced by integer coordinate differences and there are no wraparound edges.",
+      "nonvacuity": "The seed contains sites with common neighbors such as (0,0) and (1,0), and their common neighbor (0,1) is eligible in the first update.",
+      "quantifiers": "At each step every lattice site is eligible for the update, and the count takes exactly n such updates.",
+      "scope_and_credit": "A400701 revision 31 line 10 provides this update and counting rule. The window is a representation of that rule at the selected horizon.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Iteration zero contains two distinct vertices. A374338 first lists a value after the first update, when the source counts four vertices.",
+      "clause": "circle_seed_radius",
+      "conclusion": "The recursive process starts with the Shannon seed and uses that same radius for every circle in every iteration.",
+      "definitions": "The zero state is the set containing the initial points. The Euclidean norm of their difference is their metric distance and supplies the radius.",
+      "dependencies": "Mathlib EuclideanSpace, dist and Metric.sphere express the geometry. They appear in the same recursion in ShannonA374338.vertices.",
+      "hypotheses": "The target's initial-point inequality ensures positive radius. It imposes no numerical radius, position or orientation condition.",
+      "nonvacuity": "The origin and the first unit coordinate vector give a permitted seed and unit radius, with two distinct circle centers at stage zero.",
+      "quantifiers": "Every distinct pair of plane points can be the two initial vertices. The two sphere equations at each stage use that pair's fixed initial distance.",
+      "scope_and_credit": "A374338 revision 21 lines 10–11 specify the construction. Its entry credits Scott R. Shannon on 5 July 2024.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For distinct centers the equal-radius circles have at most two intersections, so finitely many old pairs yield a finite next set. The second-stage total is eight in the source table and dossier.",
+      "clause": "circle_update",
+      "conclusion": "The successor set contains exactly the old points together with the distinct intersection points, and its total cardinality gives v at that iteration.",
+      "definitions": "The union keeps all old vertices. The Set representation identifies repeated occurrences of the same point and ncard gives the number of distinct retained vertices.",
+      "dependencies": "The frozen vertices and vertexCount correspond to ShannonA374338.vertices and vertexCount at lines 73–81 of the fixed module.",
+      "hypotheses": "Both centers come from the old state and must differ. The two common-point conditions use the fixed distance between the original starting points.",
+      "nonvacuity": "The first two circles intersect in two points, giving four total after retention. The source's first listed term confirms that count.",
+      "quantifiers": "For each successor stage the rule ranges over every pair of unequal centers in the preceding vertex set and over every common point of their spheres.",
+      "scope_and_credit": "The construction is Shannon's. The second-step wording in the source comment is resolved by its table and the dossier's record of the second illustration.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The seeds give counts five and two at n = 0. The first updates give thirteen and four at n = 1, and the theorem begins at n = 2.",
+      "clause": "iteration_origin",
+      "conclusion": "A400701 at iteration n is compared with the A374338 cardinality at that same n, so the different listing offsets cause no shift in the equality.",
+      "definitions": "The lattice count uses an n-fold iterate from the seed, and the circle count uses the nth state of the recursion with its seed at zero.",
+      "dependencies": "The iterate in latticeCount and the zero and successor equations of vertices supply the matching stage numbering in the frozen target.",
+      "hypotheses": "The circle list begins at n = 1 and the lattice list at n = 0. The matching quantity is the iteration number, independent of the position in either list.",
+      "nonvacuity": "At n = 2 the two source tables give 23 and 8 at their respective positions, which confirms the intended index alignment.",
+      "quantifiers": "The shared variable n represents the natural number of completed updates in both constructions.",
+      "scope_and_credit": "The matching index comes directly from the A400701 conjecture. The two source offsets are recorded separately in their original entries.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The strict guard excludes n = 0 and n = 1. For n = 1 the observed counts differ by nine and the proposed expression evaluates to eleven.",
+      "clause": "universal_scope",
+      "conclusion": "The equality is asserted at every index allowed by the guard and for every permitted circle seed of the source construction.",
+      "definitions": "EuclideanSpace ℝ (Fin 2) gives two-dimensional real Euclidean geometry. The starting-point condition is a ≠ b.",
+      "dependencies": "The type expression and guard match the telescope of the fixed MarkeyA400701.claim at lines 35–38.",
+      "hypotheses": "The source restricts the identity to n > 1, expressed in Lean as 1 < n, and the two initial points must be distinct for the circle construction.",
+      "nonvacuity": "The origin and the first unit coordinate vector are distinct and n = 2 satisfies the iteration guard.",
+      "quantifiers": "The target universally binds both Euclidean starting points and then every natural n satisfying the stated lower bound.",
+      "scope_and_credit": "The dossier explicitly records the arbitrary distinct-pair reading of the underlying circle construction and credits the difference conjecture to Markey.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first allowed index gives 23 = 8 + 4 * 2 + 7 from the source tables. Later indices are covered by the universal quantifier.",
+      "clause": "difference_identity",
+      "conclusion": "The target has latticeCount n on the left and vertexCount a b n + 4 * n + 7 on the right, preserving the direction and both constants.",
+      "definitions": "The left term is the five-site lattice cardinality and the right count is the distinct Euclidean vertex cardinality at the same natural index.",
+      "dependencies": "The frozen equality matches the body of MarkeyA400701.claim. Its fixed result cites window transport, the shape cardinality difference and Shannon's proved counts.",
+      "hypotheses": "The displayed equality uses the preceding distinctness and n > 1 guards, with no hypothesis about residue class or source generating functions.",
+      "nonvacuity": "The known nonempty seed choices and n = 2 instantiate the displayed equality, with both counts positive and unequal there.",
+      "quantifiers": "For each pair and iteration in the preceding universal telescope, Lean asserts this single equality of natural counts.",
+      "scope_and_credit": "A400701 revision 31 line 16 labels this exact relation conjectural. Irvine's signed generating function and Shannon's three formula clauses have their own attribution.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "8d771a57ec724d3ddf87984f8dfbf5dda4b037289b9e65859f5ab5297cb352a1",
+  "repository": "lean4human/L4H-20261209-210205-FAD1-MarkeyA400701FiveSiteGrowthDifference",
+  "reviewer_operation": "site-review-ikEgpK21tUaUSDj_8H-r8ECzhqgqxZKg8rn3uVFWZpk",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I compared the full text of A400701 revision 31, including its update rule at line 10, conjecture at line 16 and offset at line 23, with the frozen README and Target.lean. The comparison also uses A374338 revision 21 lines 7, 10–11 and 25 for the retained circle process and index. The audit covers the seed and neighbors, both growth rules and cardinalities, the shared iteration origin, the distinct plane-point and natural-index quantifiers, and the equality with its stated direction and constants. The other A400701 formulas and the three independent A374338 residue clauses have distinct scope.",
+  "source_digest": "95ee5de005bda05891aa7eb265f2102ed195a6a42e48bb039046f855d9a2295c",
+  "target_id": "proposition"
+}
